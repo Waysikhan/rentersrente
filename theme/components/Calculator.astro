@@ -1,0 +1,831 @@
+---
+// theme/components/Calculator.astro
+import { useTranslations, DEFAULT_LOCALE } from "~/i18n/index";
+interface Props { locale?: string; }
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="calc-section" id="kalkulator" aria-label="Renters rente kalkulator">
+  <div class="wrap">
+    <div class="calc-grid">
+
+      <!-- LEFT: INPUTS -->
+      <div class="calc-inputs">
+        <div class="card">
+          <div class="card-title">
+            <span class="dot" aria-hidden="true"></span>
+            {t("calc.cardTitle")}
+          </div>
+
+          <!-- Frequency tabs -->
+          <div class="freq-section">
+            <div class="freq-label">{t("calc.freqLabel")}</div>
+            <div class="freq-tabs" role="tablist" aria-label={t("calc.freqLabel")}>
+              <button class="freq-tab active" onclick="setFreq(this,12)" role="tab" aria-selected="true">{t("calc.freqMonthly")}</button>
+              <button class="freq-tab" onclick="setFreq(this,4)" role="tab" aria-selected="false">{t("calc.freqQuarterly")}</button>
+              <button class="freq-tab" onclick="setFreq(this,1)" role="tab" aria-selected="false">{t("calc.freqYearly")}</button>
+            </div>
+          </div>
+
+          <!-- Startbeløp -->
+          <div class="input-group">
+            <div class="input-header">
+              <div>
+                <div class="input-name">{t("calc.principal.label")}</div>
+                <div class="input-hint">{t("calc.principal.hint")}</div>
+              </div>
+              <div class="input-display" id="d-principal">50 000 kr</div>
+            </div>
+            <input type="range" id="r-principal" min="0" max="2000000" step="5000" value="50000"
+              oninput="sync('principal',this.value)" aria-label={t("calc.principal.label")} />
+            <div class="range-labels"><span>0 kr</span><span>2 000 000 kr</span></div>
+            <div class="num-field">
+              <input type="number" id="principal" value="50000" min="0" max="5000000"
+                oninput="syncN('principal',this.value)" aria-label={t("calc.principal.label")} />
+              <span class="num-unit" aria-hidden="true">kr</span>
+            </div>
+          </div>
+
+          <!-- Månedlig sparing -->
+          <div class="input-group">
+            <div class="input-header">
+              <div>
+                <div class="input-name">{t("calc.monthly.label")}</div>
+                <div class="input-hint">{t("calc.monthly.hint")}</div>
+              </div>
+              <div class="input-display" id="d-monthly">2 000 kr</div>
+            </div>
+            <input type="range" id="r-monthly" min="0" max="50000" step="500" value="2000"
+              oninput="sync('monthly',this.value)" aria-label={t("calc.monthly.label")} />
+            <div class="range-labels"><span>0 kr</span><span>50 000 kr</span></div>
+            <div class="num-field">
+              <input type="number" id="monthly" value="2000" min="0" max="100000"
+                oninput="syncN('monthly',this.value)" aria-label={t("calc.monthly.label")} />
+              <span class="num-unit" aria-hidden="true">kr/mnd</span>
+            </div>
+          </div>
+
+          <!-- Rente -->
+          <div class="input-group">
+            <div class="input-header">
+              <div>
+                <div class="input-name">{t("calc.rate.label")}</div>
+                <div class="input-hint">{t("calc.rate.hint")}</div>
+              </div>
+              <div class="input-display" id="d-rate">7,0 %</div>
+            </div>
+            <input type="range" id="r-rate" min="0.5" max="20" step="0.1" value="7"
+              oninput="sync('rate',this.value)" aria-label={t("calc.rate.label")} />
+            <div class="range-labels"><span>0,5 %</span><span>20 %</span></div>
+            <div class="num-field">
+              <input type="number" id="rate" value="7" min="0.1" max="50" step="0.1"
+                oninput="syncN('rate',this.value)" aria-label={t("calc.rate.label")} />
+              <span class="num-unit" aria-hidden="true">%</span>
+            </div>
+          </div>
+
+          <!-- År -->
+          <div class="input-group">
+            <div class="input-header">
+              <div>
+                <div class="input-name">{t("calc.years.label")}</div>
+                <div class="input-hint">{t("calc.years.hint")}</div>
+              </div>
+              <div class="input-display" id="d-years">20 år</div>
+            </div>
+            <input type="range" id="r-years" min="1" max="50" step="1" value="20"
+              oninput="sync('years',this.value)" aria-label={t("calc.years.label")} />
+            <div class="range-labels"><span>1 år</span><span>50 år</span></div>
+            <div class="num-field">
+              <input type="number" id="years" value="20" min="1" max="100"
+                oninput="syncN('years',this.value)" aria-label={t("calc.years.label")} />
+              <span class="num-unit" aria-hidden="true">år</span>
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="toggles">
+            <div class="toggle-row">
+              <div class="tgl-info">
+                <div class="tgl-name">{t("calc.inflToggle")}</div>
+                <div class="tgl-desc">{t("calc.inflDesc")}</div>
+              </div>
+              <label class="tgl" aria-label={t("calc.inflToggle")}>
+                <input type="checkbox" id="inflToggle" onchange="calculate()" />
+                <div class="tgl-track"></div>
+                <div class="tgl-thumb"></div>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="tgl-info">
+                <div class="tgl-name">{t("calc.taxToggle")}</div>
+                <div class="tgl-desc">{t("calc.taxDesc")}</div>
+              </div>
+              <label class="tgl" aria-label={t("calc.taxToggle")}>
+                <input type="checkbox" id="taxToggle" onchange="calculate()" />
+                <div class="tgl-track"></div>
+                <div class="tgl-thumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: RESULTS -->
+      <aside class="results-panel" aria-label={t("result.eyebrow")} aria-live="polite">
+
+        <div class="result-main">
+          <div class="result-eyebrow">{t("result.eyebrow")}</div>
+          <div class="result-amount" id="res-total">0 kr</div>
+          <div class="result-note" id="res-sub">Etter 20 år</div>
+          <div id="infl-badge" hidden>
+            <div class="infl-tag">📉 {t("result.inflBadge")}</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="b-card">
+            <div class="b-label">{t("result.invested")}</div>
+            <div class="b-val" id="res-inv">0 kr</div>
+          </div>
+          <div class="b-card">
+            <div class="b-label">{t("result.interest")}</div>
+            <div class="b-val green" id="res-int">0 kr</div>
+          </div>
+          <div class="b-card">
+            <div class="b-label">{t("result.doubles")}</div>
+            <div class="b-val amber" id="res-dbl">–</div>
+          </div>
+          <div class="b-card">
+            <div class="b-label">{t("result.crossover")}</div>
+            <div class="b-val amber" id="res-cross">–</div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-section">
+          <div class="progress-track" style="display:flex; height:10px; border-radius:5px; overflow:hidden; background:#232f28;">
+            <div class="progress-invested" id="prog-inv" style="width:50%; height:100%; background:#60a5fa; border-radius:5px; transition:width .5s ease;"></div>
+            <div class="progress-interest" id="prog-int" style="width:50%; height:100%; background:#4ade80; transition:width .5s ease;"></div>
+          </div>
+          <div class="progress-labels">
+            <div class="prog-lbl">
+              <span class="prog-dot" style="background:#60a5fa;" aria-hidden="true"></span>
+              <span id="pct-inv">50%</span>&nbsp;{t("result.progress.invested")}
+            </div>
+            <div class="prog-lbl">
+              <span class="prog-dot" style="background:#4ade80;" aria-hidden="true"></span>
+              <span id="pct-int">50%</span>&nbsp;{t("result.progress.interest")}
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-box" id="insight">{t("result.insight.default")}</div>
+
+        <a href="https://www.finansportalen.no" target="_blank" rel="noopener noreferrer" class="cta-btn">
+          🏦 {t("result.cta")}
+        </a>
+        <p class="disclaimer-note">{t("result.disclaimer")}</p>
+
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CHART SECTION ═══ -->
+<div class="spacer-lg"></div>
+<section id="grafen" aria-label={t("chart.eyebrow")} class="chart-outer">
+  <div class="wrap">
+    <div class="chart-card">
+      <div class="chart-top">
+        <div>
+          <p class="section-eyebrow">{t("chart.eyebrow")}</p>
+          <h2 class="chart-title">{t("chart.title")}</h2>
+          <p class="chart-sub">{t("chart.sub")}</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-line" style="background:#60a5fa" aria-hidden="true"></span>
+            {t("chart.legend.invested")}
+          </div>
+          <div class="legend-item">
+            <span class="legend-line" style="background:#4ade80" aria-hidden="true"></span>
+            {t("chart.legend.total")}
+          </div>
+        </div>
+      </div>
+      <canvas id="growthChart" role="img" aria-label={t("chart.title")}></canvas>
+    </div>
+  </div>
+</section>
+
+<div class="spacer-lg"></div>
+<div class="section-divider"></div>
+<div class="spacer-lg"></div>
+
+<!-- ═══ SCENARIO SECTION ═══ -->
+<section id="scenario" aria-label={t("scenario.eyebrow")} class="scenario-outer">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="section-eyebrow">{t("scenario.eyebrow")}</p>
+      <h2 class="section-title">{t("scenario.title")}</h2>
+      <p class="section-sub">{t("scenario.sub")}</p>
+    </div>
+    <div class="scenario-grid" id="scenario-grid" role="list" aria-label={t("scenario.eyebrow")}></div>
+  </div>
+</section>
+
+<div class="spacer-lg"></div>
+<div class="section-divider"></div>
+<div class="spacer-lg"></div>
+
+<!-- ═══ TABLE SECTION ═══ -->
+<section id="tabell" aria-label={t("table.eyebrow")} class="table-outer">
+  <div class="wrap">
+    <div class="table-section-head">
+      <div>
+        <p class="section-eyebrow">{t("table.eyebrow")}</p>
+        <h2 class="section-title">{t("table.title")}</h2>
+      </div>
+    </div>
+
+    <div class="table-tabs" role="tablist" aria-label="Table view">
+      <button class="tbl-tab active" id="tab-yearly" onclick="switchTable('yearly')" role="tab" aria-selected="true">
+        {t("table.tabYearly")}
+      </button>
+      <button class="tbl-tab" id="tab-monthly" onclick="switchTable('monthly')" role="tab" aria-selected="false">
+        {t("table.tabMonthly")}
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div>
+          <div class="table-title" id="tbl-title">{t("table.yearly.title")}</div>
+          <div class="table-sub">{t("table.nok")} &nbsp;·&nbsp; <span id="tbl-milestoneNote">{t("table.milestone")}</span></div>
+        </div>
+        <div class="table-range-label" id="tbl-range-label">{t("table.showing")} 10</div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" aria-live="polite">
+          <thead id="tbl-head">
+            <tr>
+              <th scope="col">{t("table.col.period")}</th>
+              <th scope="col">{t("table.col.invested")}</th>
+              <th scope="col">{t("table.col.yearlyInt")}</th>
+              <th scope="col">{t("table.col.totalInt")}</th>
+              <th scope="col">{t("table.col.total")}</th>
+              <th scope="col">{t("table.col.growth")}</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+      <button class="tbl-more" id="tbl-toggle" onclick="toggleTable()" aria-label="Toggle full table">
+        {t("table.showAll")} 20 {t("table.showAllYears")}
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .calc-section { padding: 0 0 72px; }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .card-title {
+    font-family: "Fraunces", serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #f0f4f1;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    flex-shrink: 0;
+  }
+
+  .freq-section { margin-bottom: 28px; }
+  .freq-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #8a9e8f;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .freq-tabs {
+    display: flex;
+    background: #1b2420;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .freq-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #8a9e8f;
+    cursor: pointer;
+    border-radius: 9px;
+    border: none;
+    background: none;
+    font-family: "Figtree", sans-serif;
+    transition: all 0.22s;
+    user-select: none;
+  }
+  .freq-tab.active { background: #232f28; color: #4ade80; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .freq-tab:hover:not(.active) { color: #f0f4f1; }
+
+  .input-group { margin-bottom: 26px; }
+  .input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+  .input-name { font-size: 0.9rem; font-weight: 600; color: #f0f4f1; }
+  .input-hint { font-size: 0.75rem; color: #4d6353; margin-top: 3px; }
+  .input-display { font-family: "Fraunces", serif; font-size: 1.25rem; font-weight: 600; color: #4ade80; white-space: nowrap; }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #4d6353;
+    margin: 6px 0 10px;
+  }
+
+  .num-field { position: relative; display: flex; align-items: center; }
+  .num-field input[type="number"] {
+    width: 100%;
+    padding: 13px 52px 13px 18px;
+    background: #1b2420;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: #f0f4f1;
+    font-family: "Fraunces", serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .num-field input[type="number"]:focus {
+    border-color: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74,222,128,0.12);
+  }
+  .num-unit {
+    position: absolute;
+    right: 16px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #8a9e8f;
+    pointer-events: none;
+  }
+
+  .toggles { border-top: 1px solid rgba(255,255,255,0.08); margin-top: 8px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .tgl-info { flex: 1; }
+  .tgl-name { font-size: 0.9rem; font-weight: 600; color: #f0f4f1; }
+  .tgl-desc { font-size: 0.78rem; color: #8a9e8f; margin-top: 3px; }
+
+  .tgl { position: relative; width: 48px; height: 26px; cursor: pointer; flex-shrink: 0; }
+  .tgl input { opacity: 0; width: 0; height: 0; }
+  .tgl-track { position: absolute; inset: 0; background: #232f28; border-radius: 13px; transition: background .2s; }
+  .tgl input:checked + .tgl-track { background: #4ade80; }
+  .tgl-thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: transform .22s; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .tgl input:checked ~ .tgl-thumb { transform: translateX(22px); }
+
+  /* Results */
+  .results-panel { position: sticky; top: 80px; }
+  .result-main {
+    background: linear-gradient(145deg, rgba(74,222,128,0.1), rgba(96,165,250,0.05));
+    border: 1.5px solid rgba(74,222,128,0.3);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-main::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,222,128,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .result-eyebrow { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #8a9e8f; margin-bottom: 10px; }
+  .result-amount { font-family: "Fraunces", serif; font-size: 2.8rem; font-weight: 800; color: #4ade80; line-height: 1; margin-bottom: 8px; transition: all .35s ease; }
+  .result-note { font-size: 0.84rem; color: #8a9e8f; }
+  .infl-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
+    color: #fbbf24; font-size: 0.75rem; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px; margin-top: 10px;
+  }
+
+  .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .b-card { background: #1b2420; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; }
+  .b-label { font-size: 0.76rem; color: #4d6353; margin-bottom: 6px; font-weight: 500; }
+  .b-val { font-family: "Fraunces", serif; font-size: 1.1rem; font-weight: 700; color: #f0f4f1; }
+  .b-val.green { color: #4ade80; }
+  .b-val.amber { color: #fbbf24; }
+
+  .progress-section { margin-bottom: 14px; }
+  .progress-labels { display: flex; gap: 16px; margin-top: 8px; }
+  .prog-lbl { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: #8a9e8f; }
+  .prog-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .insight-box {
+    background: #1b2420;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid #4ade80;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #8a9e8f;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: #4ade80;
+    color: #071a0c;
+    font-family: "Figtree", sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 0.2px;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+  .cta-btn:hover { background: #86efac; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(74,222,128,.25); }
+
+  .disclaimer-note { font-size: 0.72rem; color: #4d6353; text-align: center; line-height: 1.6; }
+
+  @media (max-width: 960px) {
+    .calc-grid { grid-template-columns: 1fr; }
+    .results-panel { position: static; }
+  }
+  @media (max-width: 620px) {
+    .breakdown { grid-template-columns: 1fr; }
+    .result-amount { font-size: 2.2rem; }
+  }
+
+  /* ─── CHART ─── */
+  .spacer-lg { height: 80px; }
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); }
+  .chart-outer {}
+  .chart-card {
+    background: #141a15;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+  }
+  .chart-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .chart-title { font-family: "Fraunces", serif; font-size: 1.3rem; font-weight: 700; color: #f0f4f1; margin-bottom: 4px; }
+  .chart-sub { font-size: 0.84rem; color: #4d6353; }
+  .chart-legend { display: flex; gap: 20px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #8a9e8f; }
+  .legend-line { width: 24px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+  canvas { max-height: 340px; }
+
+  /* ─── SCENARIOS ─── */
+  .scenario-outer {}
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .s-card {
+    background: #141a15;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .s-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .s-card.featured { border-color: rgba(74,222,128,0.35); background: linear-gradient(145deg, rgba(74,222,128,0.07), #141a15); }
+  .s-badge {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    background: #4ade80; color: #071a0c; font-size: 0.68rem; font-weight: 700;
+    padding: 3px 14px; border-radius: 20px; white-space: nowrap;
+  }
+  .s-rate { font-family: "Fraunces", serif; font-size: 2.2rem; font-weight: 800; margin-bottom: 4px; }
+  .s-name { font-size: 0.78rem; color: #4d6353; margin-bottom: 22px; font-weight: 500; }
+  .s-total { font-family: "Fraunces", serif; font-size: 1.45rem; font-weight: 700; color: #f0f4f1; margin-bottom: 8px; }
+  .s-breakdown { font-size: 0.78rem; color: #4d6353; line-height: 1.8; }
+  .s-bar { height: 4px; border-radius: 2px; margin-top: 18px; background: #232f28; overflow: hidden; }
+  .s-bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+
+  /* ─── TABLE ─── */
+  .table-outer {}
+  .table-section-head { margin-bottom: 20px; }
+  .table-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tbl-tab {
+    padding: 9px 20px; font-size: 0.85rem; font-weight: 600; color: #8a9e8f;
+    cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+    background: #1b2420; transition: all 0.2s; font-family: "Figtree", sans-serif;
+    user-select: none;
+  }
+  .tbl-tab.active { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.3); color: #4ade80; }
+  .tbl-tab:hover:not(.active) { color: #f0f4f1; }
+  .table-wrap { background: #141a15; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 48px rgba(0,0,0,0.5); }
+  .table-header { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; gap: 12px; }
+  .table-title { font-family: "Fraunces", serif; font-size: 1.05rem; font-weight: 700; color: #f0f4f1; margin-bottom: 3px; }
+  .table-sub { font-size: 0.78rem; color: #4d6353; }
+  .table-range-label { font-size: 0.8rem; color: #4d6353; }
+  .table-scroll { overflow-x: auto; }
+  .tbl-more {
+    display: block; width: 100%; padding: 16px; text-align: center;
+    background: #1b2420; border: none; color: #8a9e8f; font-family: "Figtree", sans-serif;
+    font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: color 0.2s;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .tbl-more:hover { color: #4ade80; }
+
+  @media (max-width: 960px) {
+    .scenario-grid { grid-template-columns: 1fr; }
+    .chart-top { flex-direction: column; }
+  }
+  @media (max-width: 620px) {
+    .spacer-lg { height: 52px; }
+    .chart-card { padding: 20px; }
+    .s-card { padding: 24px 18px; }
+    .table-header { padding: 18px 20px; }
+    .table-tabs { flex-wrap: wrap; }
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script is:inline>
+  let S = { principal: 50000, monthly: 2000, rate: 7, years: 20, n: 12 };
+  let calcChart = null;
+  let tblExpanded = false;
+  let tblMode = "yearly";
+
+  function fmt(n) {
+    if (isNaN(n) || !isFinite(n)) return "0 kr";
+    return Math.round(n).toLocaleString("nb-NO") + " kr";
+  }
+
+  function sync(field, val) {
+    S[field] = parseFloat(val) || 0;
+    document.getElementById(field).value = val;
+    dispVal(field, val);
+    calculate();
+  }
+  function syncN(field, val) {
+    S[field] = parseFloat(val) || 0;
+    const s = document.getElementById("r-" + field);
+    if (s) s.value = Math.min(parseFloat(val), parseFloat(s.max));
+    dispVal(field, val);
+    calculate();
+  }
+  function dispVal(field, val) {
+    const el = document.getElementById("d-" + field);
+    if (!el) return;
+    const n = parseFloat(val) || 0;
+    if (field === "rate") el.textContent = n.toLocaleString("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+    else if (field === "years") el.textContent = n + " år";
+    else el.textContent = fmt(n);
+  }
+  function setFreq(el, n) {
+    document.querySelectorAll(".freq-tab").forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected","false"); });
+    el.classList.add("active");
+    el.setAttribute("aria-selected","true");
+    S.n = n;
+    calculate();
+  }
+
+  function compound(P, M, r, n, t) {
+    if (r === 0) return P + M * 12 * t;
+    const mr = r / n, periods = n * t, growth = Math.pow(1 + mr, periods);
+    return P * growth + M * (growth - 1) / mr;
+  }
+
+  function calculate() {
+    const { principal: P, monthly: M, n, years: t } = S;
+    let r = S.rate / 100;
+    const useInfl = document.getElementById("inflToggle").checked;
+    const useTax  = document.getElementById("taxToggle").checked;
+    if (useTax) r *= 0.78;
+
+    const total    = compound(P, M, r, n, t);
+    const invested = P + M * 12 * t;
+    const interest = Math.max(0, total - invested);
+    const realTotal = useInfl ? total / Math.pow(1.025, t) : total;
+
+    const inflBadge = document.getElementById("infl-badge");
+    if (inflBadge) inflBadge.hidden = !useInfl;
+    document.getElementById("res-total").textContent = fmt(realTotal);
+    document.getElementById("res-sub").textContent = "Etter " + t + " år" + (useInfl ? " (realverdi)" : "");
+    document.getElementById("res-inv").textContent = fmt(invested);
+    document.getElementById("res-int").textContent = fmt(interest);
+
+    const effectiveRate = S.rate * (useTax ? 0.78 : 1);
+    document.getElementById("res-dbl").textContent = r > 0 ? Math.round(72 / effectiveRate) + " år" : "–";
+
+    let cross = "–";
+    for (let y = 1; y <= 150; y++) {
+      const curr = compound(P, M, r, n, y), prev = compound(P, M, r, n, y - 1);
+      if ((curr - prev - M * 12) >= M * 12) { cross = y + " år"; break; }
+    }
+    document.getElementById("res-cross").textContent = cross;
+
+    const intPct = total > 0 ? Math.max(5, Math.min(92, (interest / total) * 100)) : 50;
+    const invPct = 100 - intPct;
+    document.getElementById("prog-inv").style.width = invPct + "%";
+    document.getElementById("prog-int").style.width = intPct + "%";
+    document.getElementById("pct-inv").textContent = Math.round(invPct) + "%";
+    document.getElementById("pct-int").textContent = Math.round(intPct) + "%";
+
+    let ins = r === 0
+      ? "Legg inn en rente for å se vekstpotensialet ditt."
+      : `Du betaler inn <strong>${fmt(invested)}</strong> totalt og ender opp med <strong>${fmt(total)}</strong>. Det betyr <strong>${(total/invested).toFixed(1)}× tilbake</strong> på pengene dine.` +
+        (cross !== "–" ? ` Fra år <strong>${cross.replace(" år","")}</strong> tjener du mer i renter enn du setter inn månedlig.` : "");
+    document.getElementById("insight").innerHTML = ins;
+
+    updateCalcChart(P, M, r, n, t, useInfl);
+    updateScenarios(P, M, n, t, useTax);
+    buildTable(P, M, r, n, t);
+  }
+
+  function updateCalcChart(P, M, r, n, t, useInfl) {
+    const canvas = document.getElementById("growthChart");
+    if (!canvas || typeof Chart === "undefined") return;
+    const labels=[], inv=[], tot=[];
+    const step = t <= 20 ? 1 : (t <= 40 ? 2 : Math.max(1, Math.floor(t/20)));
+    for (let y = 0; y <= t; y += step) {
+      labels.push("År " + y);
+      inv.push(Math.round(P + M * 12 * y));
+      let v = compound(P, M, r, n, y);
+      if (useInfl) v /= Math.pow(1.025, y);
+      tot.push(Math.round(v));
+    }
+    if (calcChart) {
+      calcChart.data.labels = labels;
+      calcChart.data.datasets[0].data = inv;
+      calcChart.data.datasets[1].data = tot;
+      calcChart.update("none");
+      return;
+    }
+    calcChart = new Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label: "Innbetalt kapital", data: inv, borderColor: "#60a5fa", backgroundColor: "rgba(96,165,250,0.06)", fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5 },
+        { label: "Total verdi", data: tot, borderColor: "#4ade80", backgroundColor: "rgba(74,222,128,0.06)", fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }
+      ]},
+      options: {
+        responsive: true,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#1b2420", borderColor: "rgba(74,222,128,0.2)", borderWidth: 1,
+            titleColor: "#f0f4f1", bodyColor: "#8a9e8f", padding: 12,
+            callbacks: { label: c => c.dataset.label + ": " + Math.round(c.raw).toLocaleString("nb-NO") + " kr" }
+          }
+        },
+        scales: {
+          x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#4d6353", font: { size: 11 }, maxTicksLimit: 10 } },
+          y: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#4d6353", font: { size: 11 }, callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? (v/1e3).toFixed(0)+"k" : v } }
+        }
+      }
+    });
+  }
+
+  function updateScenarios(P, M, n, t, useTax) {
+    const grid = document.getElementById("scenario-grid");
+    if (!grid) return;
+    const rates = [5, 7, 10], labels = ["Konservativ", "Realistisk", "Optimistisk"];
+    const examples = ["Høyrentekonto / BSU", "Globalt indeksfond", "Aksjefond med vekst"];
+    const colors = ["#60a5fa", "#4ade80", "#fbbf24"];
+    const invested = P + M * 12 * t;
+    const totals = rates.map(rp => { let r = rp/100; if (useTax) r *= 0.78; return compound(P, M, r, n, t); });
+    const maxTotal = Math.max(...totals);
+    let html = "";
+    rates.forEach((rp, i) => {
+      const tot = totals[i], int = Math.max(0, tot - invested);
+      const barW = maxTotal > 0 ? (tot / maxTotal * 100).toFixed(1) : 0;
+      html += `<div class="s-card${i===1?" featured":""}">
+        ${i===2?'<div class="s-badge">Beste scenario</div>':""}
+        <div class="s-rate" style="color:${colors[i]}">${rp} %</div>
+        <div class="s-name">${labels[i]} — ${examples[i]}</div>
+        <div class="s-total">${fmt(tot)}</div>
+        <div class="s-breakdown">Innbetalt: ${fmt(invested)}<br>Rentegevinst: <strong style="color:#4ade80">+${fmt(int)}</strong></div>
+        <div class="s-bar"><div class="s-bar-fill" style="width:${barW}%;background:${colors[i]};opacity:.7;"></div></div>
+      </div>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  function switchTable(mode) {
+    tblMode = mode;
+    tblExpanded = false;
+    document.querySelectorAll(".tbl-tab").forEach(t => t.classList.remove("active"));
+    const activeTab = document.getElementById("tab-" + mode);
+    if (activeTab) activeTab.classList.add("active");
+    const r = S.rate / 100 * (document.getElementById("taxToggle").checked ? 0.78 : 1);
+    buildTable(S.principal, S.monthly, r, S.n, S.years);
+  }
+
+  function buildTable(P, M, r, n, t) {
+    const body = document.getElementById("tbl-body");
+    const toggle = document.getElementById("tbl-toggle");
+    const rangeLabel = document.getElementById("tbl-range-label");
+    if (!body) return;
+    const milestones = [250000, 500000, 1000000, 2000000, 5000000];
+
+    if (tblMode === "yearly") {
+      const maxRows = tblExpanded ? t : Math.min(10, t);
+      let html = "", prevTot = P;
+      for (let y = 1; y <= maxRows; y++) {
+        const inv = P + M*12*y, tot = compound(P,M,r,n,y), totPrev = compound(P,M,r,n,y-1);
+        const yInt = Math.max(0, tot - totPrev - M*12), totInt = Math.max(0, tot - inv);
+        const gpct = prevTot > 0 ? ((tot/prevTot-1)*100).toFixed(1) : "–";
+        const isMile = milestones.some(mv => tot >= mv && prevTot < mv);
+        html += `<tr class="${isMile?"milestone":""}"><td>År ${y}${isMile?" 🟢":""}</td><td>${fmt(inv)}</td><td class="green">+${fmt(yInt)}</td><td class="green">${fmt(totInt)}</td><td><strong>${fmt(tot)}</strong></td><td class="amber">+${gpct} %</td></tr>`;
+        prevTot = tot;
+      }
+      body.innerHTML = html;
+      if (toggle) {
+        if (t <= 10) toggle.style.display = "none";
+        else { toggle.style.display = "block"; toggle.textContent = tblExpanded ? "Vis færre år ↑" : "Vis alle " + t + " år ↓"; }
+      }
+      if (rangeLabel) rangeLabel.textContent = tblExpanded ? "Viser alle " + t + " år" : "Viser de første " + Math.min(10,t) + " årene";
+    } else {
+      const totalMonths = t * 12, maxRows = tblExpanded ? Math.min(totalMonths,120) : Math.min(24,totalMonths);
+      let html = "", prevTot = P;
+      for (let mo = 1; mo <= maxRows; mo++) {
+        const inv = P + M*mo, tot = compound(P,M,r,12,mo/12);
+        const moInt = Math.max(0, tot - prevTot - M), totInt = Math.max(0, tot - inv);
+        const gpct = prevTot > 0 ? ((tot/prevTot-1)*100).toFixed(2) : "–";
+        const yr = Math.ceil(mo/12);
+        const isMile = milestones.some(mv => tot >= mv && prevTot < mv);
+        html += `<tr class="${isMile?"milestone":""}"><td>Mnd ${mo} (År ${yr})${isMile?" 🟢":""}</td><td>${fmt(inv)}</td><td class="green">+${fmt(moInt)}</td><td class="green">${fmt(totInt)}</td><td><strong>${fmt(tot)}</strong></td><td class="amber">+${gpct} %</td></tr>`;
+        prevTot = tot;
+      }
+      body.innerHTML = html;
+      const cap = Math.min(totalMonths, 120);
+      if (toggle) {
+        if (cap <= 24) toggle.style.display = "none";
+        else { toggle.style.display = "block"; toggle.textContent = tblExpanded ? "Vis færre måneder ↑" : "Vis alle " + cap + " måneder ↓"; }
+      }
+      if (rangeLabel) rangeLabel.textContent = tblExpanded ? "Viser alle " + cap + " måneder" : "Viser de første " + Math.min(24,totalMonths) + " månedene";
+    }
+  }
+
+  function toggleTable() {
+    tblExpanded = !tblExpanded;
+    const r = S.rate / 100 * (document.getElementById("taxToggle").checked ? 0.78 : 1);
+    buildTable(S.principal, S.monthly, r, S.n, S.years);
+  }
+
+  // Init
+  ["principal","monthly","rate","years"].forEach(f => dispVal(f, S[f]));
+  calculate();
+</script>

@@ -1,0 +1,99 @@
+---
+// src/pages/sitemap.astro
+import BaseLayout from "../../theme/layouts/BaseLayout.astro";
+import { useTranslations, LOCALES } from "../../theme/i18n/index";
+import { SITE } from "../data/config";
+import { getCollection } from "astro:content";
+
+const locale = "nb";
+const t = useTranslations(locale);
+
+const staticPages = [
+  { label: "Forsiden – Renters Rente Kalkulator", href: "/" },
+  { label: t("about.title"), href: "/about-us/" },
+  { label: t("contact.title"), href: "/contact-us/" },
+  { label: t("terms.title"), href: "/terms/" },
+  { label: t("privacy.title"), href: "/privacy/" },
+  { label: t("blog.title"), href: "/blog/" },
+];
+
+let blogPosts: { slug: string; data: { title: string } }[] = [];
+try {
+  blogPosts = await getCollection("blog");
+} catch {}
+---
+
+<BaseLayout
+  title={t("sitemap.title")}
+  description={t("sitemap.desc")}
+  canonicalUrl={`${SITE.url}/sitemap/`}
+  locale={locale}
+  robots="noindex, follow"
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="section-eyebrow">Navigasjon</p>
+      <h1 class="page-h1">{t("sitemap.h1")}</h1>
+    </div>
+  </section>
+
+  <section class="sitemap-body">
+    <div class="wrap">
+      <div class="sitemap-grid">
+
+        <!-- Static pages -->
+        <div class="sm-group">
+          <h2>{t("sitemap.static")}</h2>
+          <ul>
+            {staticPages.map((p) => (
+              <li><a href={p.href}>{p.label}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Language versions -->
+        <div class="sm-group">
+          <h2>{t("sitemap.locales")}</h2>
+          <ul>
+            {LOCALES.map((loc) => (
+              <li>
+                <a href={loc.code === "nb" ? "/" : `/${loc.code}/`}>
+                  {loc.label} {loc.code !== "nb" && `(/${loc.code}/)`}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Blog posts -->
+        {blogPosts.length > 0 && (
+          <div class="sm-group sm-blog">
+            <h2>{t("sitemap.blog")}</h2>
+            <ul>
+              {blogPosts.map((post) => (
+                <li><a href={`/blog/${post.slug}/`}>{post.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+      </div>
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 72px 0 52px; text-align: center; }
+  .page-h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; color: var(--color-text); }
+  .sitemap-body { padding-bottom: 0; }
+  .sitemap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sm-blog { grid-column: 1 / -1; }
+  .sm-group { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 28px; }
+  .sm-group h2 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--color-green); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--color-border); }
+  .sm-group ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .sm-blog ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 24px; }
+  .sm-group ul a { font-size: 0.88rem; color: var(--color-muted); text-decoration: none; transition: color 0.2s; }
+  .sm-group ul a:hover { color: var(--color-green); }
+  @media (max-width: 768px) { .sitemap-grid { grid-template-columns: 1fr; } .sm-blog ul { grid-template-columns: 1fr; } }
+</style>

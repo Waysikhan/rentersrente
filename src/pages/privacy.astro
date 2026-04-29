@@ -1,0 +1,55 @@
+---
+// src/pages/privacy.astro
+import BaseLayout from "../../theme/layouts/BaseLayout.astro";
+import { useTranslations } from "../../theme/i18n/index";
+import { SITE } from "../data/config";
+
+const locale = "nb";
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  title={t("privacy.title")}
+  description={t("privacy.desc")}
+  canonicalUrl={`${SITE.url}/privacy/`}
+  locale={locale}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="section-eyebrow">Juridisk</p>
+      <h1 class="page-h1">{t("privacy.h1")}</h1>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap">
+      <div class="legal-card card">
+        <div class="prose">
+          <p>{t("privacy.body")}</p>
+          <h2>Hva vi samler inn</h2>
+          <p>Vi samler ikke inn personopplysninger. Kalkulatoren lagrer ingen data lokalt eller på servere.</p>
+          <h2>Kontaktskjema</h2>
+          <p>Hvis du sender oss en melding via kontaktskjemaet, brukes din e-postadresse og melding utelukkende for å besvare din henvendelse. Vi selger eller deler ikke disse dataene med tredjeparter.</p>
+          <h2>Informasjonskapsler (Cookies)</h2>
+          <p>RentersRente.no bruker ingen sporingscookies. Vi bruker utelukkende tekniske cookies som er nødvendige for at siden skal fungere korrekt.</p>
+          <h2>Tredjeparts tjenester</h2>
+          <p>Vi bruker Google Fonts for typografi. Google kan samle inn grunnleggende tilgangsdata i henhold til Googles personvernerklæring.</p>
+          <h2>Dine rettigheter (GDPR)</h2>
+          <p>I henhold til GDPR har du rett til innsyn, retting og sletting av dine personopplysninger. Kontakt oss på kontakt@rentersrente.no for henvendelser om personvern.</p>
+          <p><em>Sist oppdatert: januar 2026</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 72px 0 52px; text-align: center; }
+  .page-h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; color: var(--color-text); }
+  .page-body { padding-bottom: 0; }
+  .legal-card { max-width: 760px; margin: 0 auto; }
+  .prose p { color: var(--color-muted); font-size: 0.95rem; line-height: 1.85; margin-bottom: 1.2em; }
+  .prose h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--color-text); margin-top: 2em; margin-bottom: 0.7em; }
+  .prose em { color: var(--color-dim); }
+</style>

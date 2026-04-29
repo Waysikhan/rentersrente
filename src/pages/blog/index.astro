@@ -1,0 +1,174 @@
+---
+// src/pages/blog/index.astro
+import BaseLayout from "../../../theme/layouts/BaseLayout.astro";
+import { useTranslations } from "../../../theme/i18n/index";
+import { SITE } from "../../data/config";
+import { getCollection } from "astro:content";
+
+const locale = "nb";
+const t = useTranslations(locale);
+const PAGE_SIZE = 12;
+
+let allPosts: any[] = [];
+try {
+  allPosts = await getCollection("blog");
+} catch {}
+
+const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const total = posts.length;
+const page = 1;
+const start = (page - 1) * PAGE_SIZE;
+const end = Math.min(start + PAGE_SIZE, total);
+const pagePosts = posts.slice(start, end);
+const totalPages = Math.ceil(total / PAGE_SIZE);
+
+const blogListSchema = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: t("blog.title"),
+  url: `${SITE.url}/blog/`,
+  description: t("blog.desc"),
+};
+
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: pagePosts.map((post, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    url: `${SITE.url}/blog/${post.slug}/`,
+    name: post.data.title,
+  })),
+};
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString("nb-NO", { year: "numeric", month: "long", day: "numeric" });
+}
+---
+
+<BaseLayout
+  title={t("blog.title")}
+  description={t("blog.desc")}
+  canonicalUrl={`${SITE.url}/blog/`}
+  locale={locale}
+  schema={[blogListSchema, itemListSchema]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="section-eyebrow">Blogg</p>
+      <h1 class="page-h1">{t("blog.h1")}</h1>
+      <p class="page-sub">{t("blog.sub")}</p>
+    </div>
+  </section>
+
+  <section class="blog-listing">
+    <div class="wrap">
+
+      {total > 0 ? (
+        <>
+          <div class="listing-meta">
+            {t("blog.showing")} {start + 1}–{end} {t("blog.of")} {total} {t("blog.articles")}
+          </div>
+
+          <div class="posts-grid">
+            {pagePosts.map((post) => (
+              <article class="post-card">
+                <a href={`/blog/${post.slug}/`} class="post-img-link" tabindex="-1" aria-hidden="true">
+                  <div class="post-img-wrap">
+                    <div class="post-img-placeholder" aria-hidden="true">📝</div>
+                  </div>
+                </a>
+                <div class="post-body">
+                  <div class="post-meta">
+                    <span class="post-cat">{post.data.category}</span>
+                    <time datetime={post.data.date.toISOString()}>
+                      {formatDate(post.data.date)}
+                    </time>
+                  </div>
+                  <h2 class="post-title">
+                    <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
+                  </h2>
+                  <p class="post-desc">{post.data.description}</p>
+                  <a href={`/blog/${post.slug}/`} class="post-read">
+                    {t("blog.readMore")} →
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <nav class="pagination" aria-label="Blog pagination">
+              <a
+                href={page > 1 ? `/blog/${page - 1}/` : undefined}
+                class={`pg-btn ${page <= 1 ? "disabled" : ""}`}
+                aria-disabled={page <= 1}
+              >
+                ← {t("blog.pagination.prev")}
+              </a>
+              <div class="pg-pages">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <a
+                    href={p === 1 ? "/blog/" : `/blog/${p}/`}
+                    class={`pg-num ${p === page ? "active" : ""}`}
+                    aria-current={p === page ? "page" : undefined}
+                  >
+                    {p}
+                  </a>
+                ))}
+              </div>
+              <a
+                href={page < totalPages ? `/blog/${page + 1}/` : undefined}
+                class={`pg-btn ${page >= totalPages ? "disabled" : ""}`}
+                aria-disabled={page >= totalPages}
+              >
+                {t("blog.pagination.next")} →
+              </a>
+            </nav>
+          )}
+        </>
+      ) : (
+        <div class="no-posts">
+          <p>Ingen innlegg ennå. Kom tilbake snart!</p>
+          <a href="/" class="btn-primary" style="margin-top:20px">← Tilbake til forsiden</a>
+        </div>
+      )}
+
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 72px 0 52px; text-align: center; }
+  .page-h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; color: var(--color-text); }
+  .page-sub { color: var(--color-muted); font-size: 1rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+  .blog-listing { padding-bottom: 0; }
+  .listing-meta { font-size: 0.84rem; color: var(--color-dim); margin-bottom: 28px; }
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 48px; }
+  .post-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; transition: all 0.22s; display: flex; flex-direction: column; }
+  .post-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); border-color: var(--color-border-accent); }
+  .post-img-link { display: block; }
+  .post-img-wrap { background: var(--color-surface2); height: 160px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--color-border); }
+  .post-img-placeholder { font-size: 3rem; }
+  .post-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+  .post-meta { display: flex; align-items: center; gap: 12px; font-size: 0.78rem; color: var(--color-dim); margin-bottom: 12px; }
+  .post-cat { background: var(--color-green-dim); color: var(--color-green); font-weight: 600; font-size: 0.72rem; padding: 3px 10px; border-radius: 20px; }
+  .post-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+  .post-title a { color: var(--color-text); text-decoration: none; transition: color 0.2s; }
+  .post-title a:hover { color: var(--color-green); }
+  .post-desc { font-size: 0.86rem; color: var(--color-muted); line-height: 1.65; margin-bottom: 18px; flex: 1; }
+  .post-read { font-size: 0.84rem; font-weight: 600; color: var(--color-green); text-decoration: none; transition: opacity 0.2s; }
+  .post-read:hover { opacity: 0.75; }
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .pg-btn { font-size: 0.875rem; font-weight: 600; color: var(--color-muted); text-decoration: none; padding: 9px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-xs); transition: all 0.2s; }
+  .pg-btn:hover:not(.disabled) { color: var(--color-text); border-color: var(--color-border-accent); }
+  .pg-btn.disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+  .pg-pages { display: flex; gap: 6px; }
+  .pg-num { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); font-size: 0.875rem; font-weight: 600; color: var(--color-muted); text-decoration: none; border: 1px solid var(--color-border); transition: all 0.2s; }
+  .pg-num.active { background: var(--color-green); color: #071a0c; border-color: var(--color-green); }
+  .pg-num:hover:not(.active) { color: var(--color-text); border-color: var(--color-border-accent); }
+  .no-posts { text-align: center; padding: 80px 0; color: var(--color-muted); }
+  @media (max-width: 960px) { .posts-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .posts-grid { grid-template-columns: 1fr; } .pagination { flex-direction: column; } }
+</style>

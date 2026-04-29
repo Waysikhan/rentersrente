@@ -1,0 +1,71 @@
+---
+// src/pages/contact-us.astro
+import BaseLayout from "../../theme/layouts/BaseLayout.astro";
+import ContactForm from "../../theme/components/ContactForm.astro";
+import { useTranslations } from "../../theme/i18n/index";
+import { SITE } from "../data/config";
+
+const locale = "nb";
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  title={t("contact.title")}
+  description={t("contact.desc")}
+  canonicalUrl={`${SITE.url}/contact-us/`}
+  locale={locale}
+  isContact={true}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="section-eyebrow">Kontakt</p>
+      <h1 class="page-h1">{t("contact.h1")}</h1>
+      <p class="page-sub">{t("contact.desc")}</p>
+    </div>
+  </section>
+
+  <section class="contact-body">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-form-wrap">
+          <ContactForm locale={locale} />
+        </div>
+        <div class="contact-info">
+          <div class="info-card">
+            <div class="info-icon" aria-hidden="true">📧</div>
+            <h3>E-post</h3>
+            <p>{t("contact.fallback")}</p>
+            <a href={`mailto:${SITE.email}`} class="email-link">{SITE.email}</a>
+          </div>
+          <div class="info-card">
+            <div class="info-icon" aria-hidden="true">⏱</div>
+            <h3>Svartid</h3>
+            <p>Vi svarer vanligvis innen 1–2 virkedager på alle henvendelser.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon" aria-hidden="true">🔒</div>
+            <h3>Personvern</h3>
+            <p>Meldingen din brukes kun for å besvare din henvendelse.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 72px 0 52px; text-align: center; }
+  .page-h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; color: var(--color-text); }
+  .page-sub { color: var(--color-muted); font-size: 1rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+  .contact-body { padding-bottom: 0; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; max-width: 900px; margin: 0 auto; }
+  .contact-form-wrap {}
+  .contact-info { display: flex; flex-direction: column; gap: 16px; }
+  .info-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 24px; }
+  .info-icon { font-size: 1.5rem; margin-bottom: 10px; display: block; }
+  .info-card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--color-text); margin-bottom: 6px; }
+  .info-card p { font-size: 0.85rem; color: var(--color-muted); line-height: 1.65; }
+  .email-link { color: var(--color-green); font-size: 0.88rem; font-weight: 600; text-decoration: underline; display: inline-block; margin-top: 6px; }
+  @media (max-width: 780px) { .contact-grid { grid-template-columns: 1fr; } }
+</style>

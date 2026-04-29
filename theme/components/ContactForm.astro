@@ -1,0 +1,161 @@
+---
+// theme/components/ContactForm.astro
+import { useTranslations, DEFAULT_LOCALE } from "../i18n/index";
+import { SITE } from "../../src/data/config";
+interface Props { locale?: string; }
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="contact-form-card card">
+  <form id="contact-form" novalidate>
+    <input type="hidden" name="access_key" value={import.meta.env.WEB3FORMS_KEY ?? "YOUR_KEY_HERE"} />
+    <input type="hidden" name="subject" value={`New contact from ${SITE.name}`} />
+    <input type="checkbox" name="botcheck" style="display:none" />
+
+    <div class="form-group">
+      <label for="cf-name">{t("contact.name")}</label>
+      <input
+        type="text"
+        id="cf-name"
+        name="name"
+        placeholder={t("contact.namePlaceholder")}
+        required
+        autocomplete="name"
+        aria-required="true"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="cf-email">{t("contact.email")}</label>
+      <input
+        type="email"
+        id="cf-email"
+        name="email"
+        placeholder={t("contact.emailPlaceholder")}
+        required
+        autocomplete="email"
+        aria-required="true"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="cf-message">{t("contact.message")}</label>
+      <textarea
+        id="cf-message"
+        name="message"
+        rows="6"
+        placeholder={t("contact.messagePlaceholder")}
+        required
+        aria-required="true"
+      ></textarea>
+    </div>
+
+    <div id="form-status" class="form-status" aria-live="polite"></div>
+
+    <button type="submit" id="cf-submit" class="btn-primary submit-btn">
+      <span id="btn-text">{t("contact.send")}</span>
+    </button>
+  </form>
+
+  <p class="fallback-note">
+    {t("contact.fallback")}
+    <a href={`mailto:${SITE.email}`} class="fallback-link">{SITE.email}</a>
+  </p>
+</div>
+
+<style>
+  .contact-form-card { padding: 36px; }
+  .form-group { margin-bottom: 22px; }
+  .form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--color-surface2);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px rgba(74,222,128,0.1);
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: var(--color-dim); }
+  .submit-btn { width: 100%; margin-top: 6px; justify-content: center; }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  .form-status {
+    padding: 0;
+    font-size: 0.88rem;
+    border-radius: var(--radius-xs);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .form-status.success {
+    background: rgba(74,222,128,0.1);
+    border: 1px solid rgba(74,222,128,0.25);
+    color: var(--color-green);
+    padding: 12px 16px;
+  }
+  .form-status.error {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.25);
+    color: var(--color-red-soft);
+    padding: 12px 16px;
+  }
+  .fallback-note { margin-top: 18px; font-size: 0.8rem; color: var(--color-dim); text-align: center; }
+  .fallback-link { color: var(--color-green); text-decoration: underline; }
+</style>
+
+<script define:vars={{ sendingText: "Sender...", successText: "Takk! Meldingen er sendt. Vi svarer vanligvis innen 1–2 virkedager.", errorText: "Noe gikk galt. Prøv igjen eller send e-post direkte." }}>
+  const form = document.getElementById("contact-form");
+  const status = document.getElementById("form-status");
+  const submitBtn = document.getElementById("cf-submit");
+  const btnText = document.getElementById("btn-text");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form) return;
+
+    btnText.textContent = sendingText;
+    submitBtn.disabled = true;
+    status.className = "form-status";
+    status.textContent = "";
+
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: data,
+      });
+      const json = await res.json();
+      if (json.success) {
+        status.className = "form-status success";
+        status.textContent = successText;
+        form.reset();
+      } else {
+        throw new Error(json.message ?? "API error");
+      }
+    } catch (err) {
+      status.className = "form-status error";
+      status.textContent = errorText;
+    } finally {
+      btnText.textContent = "Send melding";
+      submitBtn.disabled = false;
+    }
+  });
+</script>

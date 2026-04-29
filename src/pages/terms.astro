@@ -1,0 +1,53 @@
+---
+// src/pages/terms.astro
+import BaseLayout from "../../theme/layouts/BaseLayout.astro";
+import { useTranslations } from "../../theme/i18n/index";
+import { SITE } from "../data/config";
+
+const locale = "nb";
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  title={t("terms.title")}
+  description={t("terms.desc")}
+  canonicalUrl={`${SITE.url}/terms/`}
+  locale={locale}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="section-eyebrow">Juridisk</p>
+      <h1 class="page-h1">{t("terms.h1")}</h1>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap">
+      <div class="legal-card card">
+        <div class="prose">
+          <p>{t("terms.body")}</p>
+          <h2>Bruk av kalkulatoren</h2>
+          <p>Kalkulatoren på RentersRente.no er et veiledende verktøy basert på matematiske formler for renters rente (compound interest). Resultatene er estimater og ikke garantier.</p>
+          <h2>Ansvarsfraskrivelse</h2>
+          <p>RentersRente.no og dets eiere er ikke ansvarlige for eventuelle finansielle tap eller beslutninger basert på kalkulatorresultater. Konsulter alltid en autorisert finansiell rådgiver (AFR) før du tar investeringsbeslutninger.</p>
+          <h2>Immaterialrett</h2>
+          <p>Alt innhold på RentersRente.no, inkludert tekst, grafikk og kode, er beskyttet av opphavsrett.</p>
+          <h2>Endringer i vilkår</h2>
+          <p>Vi forbeholder oss retten til å oppdatere disse vilkårene uten forhåndsvarsel. Fortsatt bruk etter endringer innebærer aksept av de oppdaterte vilkårene.</p>
+          <p><em>Sist oppdatert: januar 2026</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 72px 0 52px; text-align: center; }
+  .page-h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; color: var(--color-text); }
+  .page-body { padding-bottom: 0; }
+  .legal-card { max-width: 760px; margin: 0 auto; }
+  .prose p { color: var(--color-muted); font-size: 0.95rem; line-height: 1.85; margin-bottom: 1.2em; }
+  .prose h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--color-text); margin-top: 2em; margin-bottom: 0.7em; }
+  .prose em { color: var(--color-dim); }
+</style>

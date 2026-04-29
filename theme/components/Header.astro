@@ -1,0 +1,262 @@
+---
+// theme/components/Header.astro
+import { SITE, NAV_LINKS, LOCALES } from "@/data/config";
+import { useTranslations, getLocalizedUrl, DEFAULT_LOCALE } from "~/i18n/index";
+
+interface Props { locale?: string; }
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href={getLocalizedUrl(locale, "/")} class="logo" aria-label={SITE.name}>
+        Renters<em>Rente</em>.no
+      </a>
+
+      <!-- Desktop nav -->
+      <ul class="desktop-nav" role="list">
+        {NAV_LINKS.map((link) => (
+          <li>
+            <a
+              href={link.key === "nav.blog"
+                ? getLocalizedUrl(locale, "/blog/")
+                : (locale === DEFAULT_LOCALE ? link.href : getLocalizedUrl(locale, "/") + link.href.replace("/", ""))}
+            >
+              {t(link.key)}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <!-- Mobile toggle -->
+      <button
+        class="mobile-toggle"
+        id="mobile-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <span class="hamburger" id="hamburger-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect y="3" width="22" height="2" rx="1" fill="currentColor"/>
+            <rect y="10" width="22" height="2" rx="1" fill="currentColor"/>
+            <rect y="17" width="22" height="2" rx="1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="close-icon hidden" id="close-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <line x1="2" y1="2" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="2" x2="2" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile menu overlay -->
+  <div
+    class="mobile-overlay"
+    id="mobile-overlay"
+    aria-hidden="true"
+    role="dialog"
+    aria-label="Mobile navigation"
+  >
+    <nav class="mobile-nav">
+      <!-- Home link -->
+      <a href={getLocalizedUrl(locale, "/")} class="mobile-home-link mobile-close-trigger">
+        {SITE.name}
+      </a>
+      <ul role="list">
+        {NAV_LINKS.map((link) => (
+          <li>
+            <a
+              href={link.key === "nav.blog"
+                ? getLocalizedUrl(locale, "/blog/")
+                : (locale === DEFAULT_LOCALE ? link.href : getLocalizedUrl(locale, "/") + link.href.replace("/", ""))}
+              class="mobile-close-trigger"
+            >
+              {t(link.key)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mobile-lang">
+        <p class="mobile-lang-label">{t("footer.switchLang")}</p>
+        <div class="mobile-lang-grid">
+          {LOCALES.slice(0, 10).map((loc) => (
+            <a href={getLocalizedUrl(loc.code, "/")} class={`lang-chip ${loc.code === locale ? "active" : ""}`}>
+              {loc.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: rgba(14, 20, 16, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+  }
+  .logo {
+    font-family: "Fraunces", serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #f0f4f1;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .logo em { color: #4ade80; font-style: normal; }
+
+  .desktop-nav {
+    display: flex;
+    list-style: none;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+  }
+  .desktop-nav a {
+    color: #8a9e8f;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .desktop-nav a:hover { color: #f0f4f1; background: #1b2420; }
+
+  .mobile-toggle {
+    display: none;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #8a9e8f;
+    border-radius: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .mobile-toggle:hover { color: #4ade80; border-color: rgba(74,222,128,0.3); }
+  .hidden { display: none !important; }
+
+  /* Mobile overlay */
+  .mobile-overlay {
+    display: none;
+    position: fixed;
+    inset: 62px 0 0 0;
+    background: rgba(14,20,16,0.97);
+    backdrop-filter: blur(20px);
+    z-index: 190;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .mobile-overlay.open { display: block; }
+
+  .mobile-nav {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mobile-home-link {
+    font-family: "Fraunces", serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #4ade80;
+    text-decoration: none;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .mobile-nav ul { list-style: none; padding: 0; margin: 0; }
+  .mobile-nav ul li a {
+    display: block;
+    color: #f0f4f1;
+    text-decoration: none;
+    font-size: 1.05rem;
+    font-weight: 500;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: color 0.2s;
+  }
+  .mobile-nav ul li a:hover { color: #4ade80; }
+
+  .mobile-lang { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .mobile-lang-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #4d6353; margin-bottom: 14px; }
+  .mobile-lang-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lang-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #1b2420;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #8a9e8f;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .lang-chip:hover, .lang-chip.active {
+    background: rgba(74,222,128,0.12);
+    border-color: rgba(74,222,128,0.3);
+    color: #4ade80;
+  }
+
+  @media (max-width: 768px) {
+    .desktop-nav { display: none; }
+    .mobile-toggle { display: flex; }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById("mobile-toggle")!;
+  const overlay = document.getElementById("mobile-overlay")!;
+  const hamburger = document.getElementById("hamburger-icon")!;
+  const closeIcon = document.getElementById("close-icon")!;
+  const triggers = document.querySelectorAll<HTMLElement>(".mobile-close-trigger");
+
+  function openMenu() {
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    toggle.setAttribute("aria-expanded", "true");
+    hamburger.classList.add("hidden");
+    closeIcon.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMenu() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    toggle.setAttribute("aria-expanded", "false");
+    hamburger.classList.remove("hidden");
+    closeIcon.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  toggle.addEventListener("click", () => {
+    if (overlay.classList.contains("open")) closeMenu();
+    else openMenu();
+  });
+
+  triggers.forEach((el) => el.addEventListener("click", closeMenu));
+
+  // Close on Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeMenu();
+  });
+</script>

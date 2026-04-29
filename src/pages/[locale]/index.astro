@@ -1,0 +1,167 @@
+---
+// src/pages/[locale]/index.astro
+import BaseLayout from "../../../theme/layouts/BaseLayout.astro";
+import Calculator from "../../../theme/components/Calculator.astro";
+import FAQ from "../../../theme/components/FAQ.astro";
+import { useTranslations, getStaticLocalesPaths, getLocalizedUrl } from "../../../theme/i18n/index";
+import { SITE } from "../../data/config";
+
+export function getStaticPaths() {
+  return getStaticLocalesPaths();
+}
+
+const { locale } = Astro.params as { locale: string };
+const t = useTranslations(locale);
+
+const faqItems = [1,2,3,4,5,6,7,8].map(n => ({
+  q: t(`faq.${n}.q`),
+  a: t(`faq.${n}.a`),
+  display: true,
+}));
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  url: SITE.url,
+  description: t("site.description"),
+};
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map(item => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={t("site.title")}
+  description={t("site.description")}
+  canonicalUrl={`${SITE.url}/${locale}/`}
+  locale={locale}
+  schema={[websiteSchema, faqSchema]}
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-badge anim">
+        <span class="blink-dot" aria-hidden="true"></span>
+        {t("hero.badge")}
+      </div>
+      <h1 class="anim delay-1">
+        {t("hero.h1a")}<br />
+        <span class="green-text">{t("hero.h1b")}</span>
+      </h1>
+      <p class="hero-desc anim delay-2">{t("hero.desc")}</p>
+      <div class="hero-trust anim delay-3">
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">🔒</div>
+          <div><strong>{t("hero.trust1.title")}</strong><span>{t("hero.trust1.sub")}</span></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">⚡</div>
+          <div><strong>{t("hero.trust2.title")}</strong><span>{t("hero.trust2.sub")}</span></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">📊</div>
+          <div><strong>{t("hero.trust3.title")}</strong><span>{t("hero.trust3.sub")}</span></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">📉</div>
+          <div><strong>{t("hero.trust4.title")}</strong><span>{t("hero.trust4.sub")}</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Calculator locale={locale} />
+
+  <section id="learn" class="content-section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">{t("learn.eyebrow")}</p>
+        <h2 class="section-title">{t("learn.title")}</h2>
+        <p class="section-sub">{t("learn.sub")}</p>
+      </div>
+      <div class="articles-grid">
+        <article class="article-card">
+          <h3>{t("learn.art1.h")}</h3>
+          <p>{t("learn.art1.p1")}</p>
+          <p>{t("learn.art1.p2")}</p>
+          <div class="formula-box">{t("learn.art1.formula")}</div>
+          <p>{t("learn.art1.p3")}</p>
+        </article>
+        <article class="article-card">
+          <h3>{t("learn.art2.h")}</h3>
+          <p>{t("learn.art2.p1")}</p>
+          <p>{t("learn.art2.p2")}</p>
+          <p>{t("learn.art2.p3")}</p>
+        </article>
+        <article class="article-card">
+          <h3>{t("learn.art3.h")}</h3>
+          <p>{t("learn.art3.p1")}</p>
+          <ul class="example-list">
+            <li><span>{t("learn.art3.ex1")}</span><strong>{t("learn.art3.ex1v")}</strong></li>
+            <li><span>{t("learn.art3.ex2")}</span><strong>{t("learn.art3.ex2v")}</strong></li>
+            <li><span>{t("learn.art3.ex3")}</span><strong>{t("learn.art3.ex3v")}</strong></li>
+          </ul>
+          <p>{t("learn.art3.p2")}</p>
+        </article>
+        <article class="article-card">
+          <h3>{t("learn.art4.h")}</h3>
+          <p>{t("learn.art4.p1")}</p>
+          <ul class="example-list">
+            <li><span>{t("learn.art4.ex1")}</span><strong>{t("learn.art4.ex1v")}</strong></li>
+            <li><span>{t("learn.art4.ex2")}</span><strong>{t("learn.art4.ex2v")}</strong></li>
+            <li><span>{t("learn.art4.ex3")}</span><strong>{t("learn.art4.ex3v")}</strong></li>
+            <li><span>{t("learn.art4.ex4")}</span><strong>{t("learn.art4.ex4v")}</strong></li>
+          </ul>
+          <p>{t("learn.art4.p2")}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="spacer-lg"></div>
+  <div class="section-divider"></div>
+  <div class="spacer-lg"></div>
+
+  <section id="faq" class="faq-outer">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">{t("faq.eyebrow")}</p>
+        <h2 class="section-title">{t("faq.title")}</h2>
+      </div>
+      <FAQ items={faqItems} />
+    </div>
+  </section>
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .hero { padding: 84px 0 68px; text-align: center; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 9px; background: var(--color-green-dim); border: 1px solid var(--color-border-accent); color: var(--color-green); font-size: 0.8rem; font-weight: 600; padding: 6px 18px; border-radius: 40px; margin-bottom: 28px; }
+  .blink-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-green); animation: blink 2.2s ease-in-out infinite; }
+  h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 800; line-height: 1.06; letter-spacing: -2.5px; margin-bottom: 22px; color: var(--color-text); }
+  .green-text { color: var(--color-green); }
+  .hero-desc { font-size: 1.1rem; color: var(--color-muted); max-width: 600px; margin: 0 auto 44px; font-weight: 300; line-height: 1.75; }
+  .hero-trust { display: flex; justify-content: center; align-items: center; gap: 36px; flex-wrap: wrap; }
+  .trust-item { display: flex; align-items: center; gap: 11px; font-size: 0.85rem; color: var(--color-muted); }
+  .trust-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface2); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .trust-item strong { color: var(--color-text); display: block; font-size: 0.93rem; }
+  .trust-item span { display: block; }
+  .content-section { padding: 0; }
+  .articles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+  .article-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 36px; }
+  .article-card h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; color: var(--color-text); }
+  .article-card p { color: var(--color-muted); font-size: 0.9rem; line-height: 1.8; margin-bottom: 14px; }
+  .formula-box { background: var(--color-surface2); border-left: 3px solid var(--color-green); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; padding: 14px 18px; font-family: var(--font-display); font-size: 1rem; color: var(--color-green); margin: 18px 0; }
+  .example-list { list-style: none; margin: 14px 0; padding: 0; }
+  .example-list li { padding: 10px 0; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--color-muted); }
+  .example-list li strong { color: var(--color-green); font-family: var(--font-display); }
+  .faq-outer { padding: 0; }
+  @media (max-width: 960px) { .articles-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .hero { padding: 56px 0 44px; } h1 { letter-spacing: -1px; } .hero-trust { gap: 20px; } }
+</style>

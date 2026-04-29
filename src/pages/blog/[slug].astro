@@ -1,0 +1,145 @@
+---
+// src/pages/blog/[slug].astro
+import BaseLayout from "../../../theme/layouts/BaseLayout.astro";
+import { useTranslations } from "../../../theme/i18n/index";
+import { SITE } from "../../data/config";
+import { getCollection, getEntry } from "astro:content";
+
+export async function getStaticPaths() {
+  let posts: any[] = [];
+  try {
+    posts = await getCollection("blog");
+  } catch {}
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props as { post: any };
+if (!post) return Astro.redirect("/404/");
+
+const locale = "nb";
+const t = useTranslations(locale);
+const { Content } = await post.render();
+
+const canonicalUrl = `${SITE.url}/blog/${post.slug}/`;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: post.data.title,
+  description: post.data.description,
+  url: canonicalUrl,
+  datePublished: post.data.date.toISOString(),
+  author: {
+    "@type": "Organization",
+    name: post.data.author,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: SITE.name,
+    url: SITE.url,
+  },
+  image: post.data.image.startsWith("http") ? post.data.image : `${SITE.url}${post.data.image}`,
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Forsiden", item: SITE.url },
+    { "@type": "ListItem", position: 2, name: "Blogg", item: `${SITE.url}/blog/` },
+    { "@type": "ListItem", position: 3, name: post.data.title, item: canonicalUrl },
+  ],
+};
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString("nb-NO", { year: "numeric", month: "long", day: "numeric" });
+}
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonicalUrl={canonicalUrl}
+  locale={locale}
+  ogType="article"
+  ogImage={post.data.image}
+  schema={[articleSchema, breadcrumbSchema]}
+>
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <div class="wrap">
+      <ol>
+        <li><a href="/">Forsiden</a></li>
+        <li aria-hidden="true">›</li>
+        <li><a href="/blog/">Blogg</a></li>
+        <li aria-hidden="true">›</li>
+        <li aria-current="page">{post.data.title}</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Article hero -->
+  <header class="article-hero">
+    <div class="wrap">
+      <div class="article-meta">
+        <span class="post-cat">{post.data.category}</span>
+        <time datetime={post.data.date.toISOString()}>
+          {formatDate(post.data.date)}
+        </time>
+        <span>{t("blog.by")} {post.data.author}</span>
+      </div>
+      <h1 class="article-h1">{post.data.title}</h1>
+      <p class="article-desc">{post.data.description}</p>
+    </div>
+  </header>
+
+  <!-- Article content -->
+  <article class="article-body">
+    <div class="wrap">
+      <div class="prose-wrap">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <!-- Back to blog -->
+        <div class="back-nav">
+          <a href="/blog/" class="btn-ghost">← Tilbake til bloggen</a>
+          <a href="/" class="btn-ghost">Prøv kalkulatoren →</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="spacer-lg"></div>
+</BaseLayout>
+
+<style>
+  .breadcrumb { padding: 20px 0 0; }
+  .breadcrumb ol { list-style: none; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--color-dim); flex-wrap: wrap; }
+  .breadcrumb a { color: var(--color-muted); text-decoration: none; transition: color 0.2s; }
+  .breadcrumb a:hover { color: var(--color-green); }
+  .breadcrumb [aria-current="page"] { color: var(--color-text); }
+
+  .article-hero { padding: 48px 0 40px; }
+  .article-meta { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; color: var(--color-dim); margin-bottom: 20px; flex-wrap: wrap; }
+  .post-cat { background: var(--color-green-dim); color: var(--color-green); font-weight: 600; font-size: 0.72rem; padding: 4px 12px; border-radius: 20px; }
+  .article-h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 18px; color: var(--color-text); max-width: 800px; }
+  .article-desc { font-size: 1.05rem; color: var(--color-muted); max-width: 660px; line-height: 1.7; font-weight: 300; }
+
+  .article-body { padding-bottom: 0; }
+  .prose-wrap { max-width: 760px; margin: 0 auto; }
+
+  .back-nav { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--color-border); }
+
+  /* Prose table styles */
+  :global(.prose table) { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 1.5em 0; }
+  :global(.prose th) { padding: 10px 16px; text-align: left; background: var(--color-surface2); color: var(--color-muted); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--color-border); }
+  :global(.prose td) { padding: 10px 16px; color: var(--color-muted); border-bottom: 1px solid rgba(255,255,255,0.04); }
+  :global(.prose tr:hover td) { background: var(--color-surface2); }
+  :global(.prose code) { background: var(--color-surface2); padding: 2px 7px; border-radius: 4px; font-size: 0.88em; color: var(--color-green); }
+  :global(.prose pre) { background: var(--color-surface2); padding: 20px; border-radius: var(--radius-sm); overflow-x: auto; margin: 1.5em 0; border: 1px solid var(--color-border); }
+  :global(.prose pre code) { background: none; padding: 0; color: var(--color-text); }
+</style>

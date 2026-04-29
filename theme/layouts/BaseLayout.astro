@@ -1,0 +1,146 @@
+---
+// theme/layouts/BaseLayout.astro
+import "@/styles/global.css";
+import Header from "~/components/Header.astro";
+import Footer from "~/components/Footer.astro";
+import { SITE, SOCIAL } from "@/data/config";
+import { getDir, getOgLocale, useTranslations } from "~/i18n/index";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  robots?: string;
+  ogImage?: string;
+  ogType?: string;
+  locale?: string;
+  isAbout?: boolean;
+  isContact?: boolean;
+  schema?: object | object[];
+}
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  robots = "index, follow",
+  ogImage = SITE.ogImage,
+  ogType = "website",
+  locale = "nb",
+  isAbout = false,
+  isContact = false,
+  schema,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const dir = getDir(locale);
+const ogLocale = getOgLocale(locale);
+const pageTitle = title ?? t("site.title");
+const pageDesc = description ?? t("site.description");
+const canonical = canonicalUrl ?? Astro.url.href;
+const fullOgImage = ogImage.startsWith("http") ? ogImage : `${SITE.url}${ogImage}`;
+
+// Build sameAs array from social links
+const sameAs = Object.values(SOCIAL).filter(Boolean);
+
+// Organization schema
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: SITE.url,
+  legalName: SITE.legalName,
+  logo: {
+    "@type": "ImageObject",
+    url: `${SITE.url}${SITE.logo}`,
+  },
+  description: t("site.description"),
+  ...(sameAs.length ? { sameAs } : {}),
+};
+
+// Navigation schema
+const navSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "@id": `${SITE.url}/#navigation`,
+  itemListElement: [
+    { "@type": "SiteNavigationElement", position: 1, name: t("nav.calculator"), url: `${SITE.url}/#kalkulator` },
+    { "@type": "SiteNavigationElement", position: 2, name: t("nav.learn"),      url: `${SITE.url}/#hva-er` },
+    { "@type": "SiteNavigationElement", position: 3, name: t("nav.faq"),        url: `${SITE.url}/#faq` },
+    { "@type": "SiteNavigationElement", position: 4, name: t("nav.blog"),       url: `${SITE.url}/blog/` },
+    { "@type": "SiteNavigationElement", position: 5, name: t("nav.about"),      url: `${SITE.url}/about-us/` },
+    { "@type": "SiteNavigationElement", position: 6, name: t("nav.contact"),    url: `${SITE.url}/contact-us/` },
+  ],
+};
+
+const aboutSchema = isAbout ? {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  url: `${SITE.url}/about-us/`,
+  name: t("about.title"),
+  description: t("about.desc"),
+} : null;
+
+const contactSchema = isContact ? {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  url: `${SITE.url}/contact-us/`,
+  name: t("contact.title"),
+  description: t("contact.desc"),
+} : null;
+
+const allSchemas = [orgSchema, navSchema, ...(aboutSchema ? [aboutSchema] : []), ...(contactSchema ? [contactSchema] : []), ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
+    {SITE.bingVerification && <meta name="msvalidate.01" content={SITE.bingVerification} />}
+    {SITE.yandexVerification && <meta name="yandex-verification" content={SITE.yandexVerification} />}
+
+    <!-- Open Graph -->
+    <meta property="og:title"        content={pageTitle} />
+    <meta property="og:description"  content={pageDesc} />
+    <meta property="og:url"          content={canonical} />
+    <meta property="og:site_name"    content={SITE.name} />
+    <meta property="og:locale"       content={ogLocale} />
+    <meta property="og:image"        content={fullOgImage} />
+    <meta property="og:image:width"  content={String(SITE.ogImageWidth)} />
+    <meta property="og:image:height" content={String(SITE.ogImageHeight)} />
+    <meta property="og:image:alt"    content={pageTitle} />
+    <meta property="og:type"         content={ogType} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={pageTitle} />
+    <meta name="twitter:description" content={pageDesc} />
+    <meta name="twitter:image"       content={fullOgImage} />
+
+    <!-- Schema JSON-LD -->
+    {allSchemas.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
+
+    <slot name="head" />
+  </head>
+  <body>
+    <Header locale={locale} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>
